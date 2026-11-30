@@ -3,7 +3,7 @@
   (:export #:read-file #:read-day-file #:split-blank-lines #:read-blank-line-blocks #:day-file-path
            #:read-lists-of-symbols #:print-assert
            #:bit-vector->integer #:integer->bit-vector #:power-set #:range-overlap-p
-           #:*to-add/8*))
+           #:*to-add/8* #:execute-all))
 
 (in-package :utils)
 
@@ -138,6 +138,35 @@
   (or (<= (car one) (car two) (cdr one))
       (<= (car one) (cdr two) (cdr one))))
 
-(defun print-assert (prefix result should-be)
-  (assert (equal result should-be))
-  (format t "~A ~A~%" prefix result))
+(defun print-assert (package part should-be)
+  (let ((result (funcall (find-symbol part package))))
+    (assert (equal result should-be))
+    (format t "~A ~A: ~A~%" package part result)))
+
+(defun execute-all ()
+  (let ((all '((:day-01 "PART-1" 0)
+               (:day-01 "PART-2" 0)
+               (:day-02 "PART-1" 0)
+               (:day-02 "PART-2" 0)
+               (:day-03 "PART-1" 0)
+               (:day-03 "PART-2" 0)
+               (:day-04 "PART-1" 0)
+               (:day-04 "PART-2" 0)
+               (:day-05 "PART-1" 0)
+               (:day-05 "PART-2" 0)
+               (:day-06 "PART-1" 0)
+               (:day-06 "PART-2" 0)
+               (:day-07 "PART-1" 0)
+               (:day-07 "PART-2" 0)
+               (:day-08 "PART-1" 0)
+               (:day-08 "PART-2" 0)
+               (:day-09 "PART-1" 0)
+               (:day-09 "PART-2" 0)
+               (:day-10 "PART-1" 0)
+               (:day-10 "PART-2" 0)
+               (:day-11 "PART-1" 0)
+               (:day-11 "PART-2" 0)
+               (:day-12 "PART-1" 0)
+               (:day-12 "PART-2" 0))))
+    (loop for (package part should-be) in all
+          do (print-assert package part should-be))))
