@@ -144,8 +144,8 @@
     (format t "~A ~A: ~A~%" package part result)))
 
 (defun execute-all ()
-  (let ((all '((:day-01 "PART-1" 0)
-               (:day-01 "PART-2" 0)
+  (let ((all '((:day-01 "PART-1" 273992372)
+               (:day-01 "PART-2" 100606968)
                (:day-02 "PART-1" 0)
                (:day-02 "PART-2" 0)
                (:day-03 "PART-1" 0)
