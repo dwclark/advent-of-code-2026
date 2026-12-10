@@ -33,14 +33,15 @@
 (defun parse-line (line)
   (read-from-string (concatenate 'string "(" (substitute #\Space #\, (substitute #\Space #\- line)) ")")))
 
-(defun load-connections ()
-  (let ((simple (list "7-8"
+#|(list "7-8"
                       "6-9,8"
                       "1-4,6"
                       "5-7,6,2"
                       "9-2,4"
                       "3-1"
-                      "8-3")))
+                      "8-3")))|#
+(defun load-connections ()
+  (let ((simple (read-day-file "06")))
     (loop with all = (make-hash-table)
           for the-list in (mapcar #'parse-line simple)
           do (let* ((anchor-id (car the-list))
@@ -65,12 +66,11 @@
 
 (defun load-everything ()
     (let* ((connections (load-connections))
-           ;;change to generic car on corners
-           (sw-corner (gethash 3 connections)))
-      (setf (north sw-corner) 1)
-      (setf (south (gethash 1 connections)) (id sw-corner))
-      (setf (east sw-corner) 8)
-      (setf (west (gethash 8 connections)) (id sw-corner))
+           (sw-corner (car (find-corners connections))))
+      (setf (north sw-corner) (car (connections sw-corner)))
+      (setf (south (gethash (car (connections sw-corner)) connections)) (id sw-corner))
+      (setf (east sw-corner) (cadr (connections sw-corner)))
+      (setf (west (gethash (cadr (connections sw-corner)) connections)) (id sw-corner))
       
       (loop named anchor-loop
             with anchor = sw-corner
@@ -99,8 +99,7 @@
                               (setf (east nw) ne-id)
                               (setf (west ne) (id nw))
                               (setf (north se) ne-id)
-                              (setf (south ne) (id se))
-                              (format t "nw ~A~% ne ~A~% se ~A~%" nw ne se)))
+                              (setf (south ne) (id se))))
                           
                           (setf current se))
                      finally (when (not (north anchor))
@@ -109,8 +108,7 @@
                                    (let ((n (gethash found connections)))
                                      (setf (north anchor) found)
                                      (setf (south n) (id anchor))))))
-                             (setf anchor (point-on-side anchor 'north connections))
-                             (format t "new anchor ~A~%" anchor)))
+                             (setf anchor (point-on-side anchor 'north connections))))
       (values sw-corner connections)))
 
 
