@@ -3,6 +3,7 @@
   (:export #:read-file #:read-day-file #:split-blank-lines #:read-blank-line-blocks #:day-file-path
            #:read-lists-of-symbols #:print-assert
            #:bit-vector->integer #:integer->bit-vector #:power-set #:range-overlap-p
+           #:cons+ #:cons- #:cons-mid
            #:*to-add/8* #:execute-all))
 
 (in-package :utils)
@@ -137,6 +138,15 @@
 (defun range-overlap-p (one two)
   (or (<= (car one) (car two) (cdr one))
       (<= (car one) (cdr two) (cdr one))))
+
+(defun cons- (c1 c2)
+  (cons (- (car c1) (car c2)) (- (cdr c1) (cdr c2))))
+
+(defun cons+ (c1 c2)
+  (cons (+ (car c1) (car c2)) (+ (cdr c1) (cdr c2))))
+
+(defun cons-mid (c1 c2)
+  (cons (/ (+ (car c1) (car c2)) 2) (/ (+ (cdr c1) (cdr c2)) 2)))
 
 (defun print-assert (package part should-be)
   (let ((result (funcall (find-symbol part package))))
