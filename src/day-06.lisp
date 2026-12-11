@@ -127,7 +127,7 @@
       (dotimes (count hops)
         (setf pt (point-on-side pt 'east connections))
         (setf pt (point-on-side pt 'north connections)))
-
+      
       (id pt))))
 
 (defun part-2 ()
