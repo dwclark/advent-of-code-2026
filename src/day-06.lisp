@@ -10,6 +10,7 @@
 (defstruct (point (:conc-name nil))
   (id -1 :type fixnum)
   (connections nil :type list)
+  (coordinates nil :type (or null cons))
   (north nil :type (or null fixnum))
   (east nil :type (or null fixnum))
   (south nil :type (or null fixnum))
@@ -33,13 +34,6 @@
 (defun parse-line (line)
   (read-from-string (concatenate 'string "(" (substitute #\Space #\, (substitute #\Space #\- line)) ")")))
 
-#|(list "7-8"
-                      "6-9,8"
-                      "1-4,6"
-                      "5-7,6,2"
-                      "9-2,4"
-                      "3-1"
-                      "8-3")))|#
 (defun load-connections ()
   (let ((simple (read-day-file "06")))
     (loop with all = (make-hash-table)
@@ -64,13 +58,18 @@
         collecting (if (= 2 (length (connections point))) point nil) into possible
         finally (return (remove nil possible))))
 
-(defun load-everything ()
+(defun load-everything (&optional (pick-corner #'car) (pick-n #'car) (pick-e #'cadr))
     (let* ((connections (load-connections))
-           (sw-corner (car (find-corners connections))))
-      (setf (north sw-corner) (car (connections sw-corner)))
-      (setf (south (gethash (car (connections sw-corner)) connections)) (id sw-corner))
-      (setf (east sw-corner) (cadr (connections sw-corner)))
-      (setf (west (gethash (cadr (connections sw-corner)) connections)) (id sw-corner))
+           (sw-corner (funcall pick-corner (find-corners connections)))
+           (n-corner (gethash (funcall pick-n (connections sw-corner)) connections))
+           (e-corner (gethash (funcall pick-e (connections sw-corner)) connections)))
+      (setf (coordinates sw-corner) (cons 0 0)
+            (coordinates n-corner) (cons 0 1)
+            (coordinates e-corner) (cons 1 0)
+            (north sw-corner) (id n-corner)
+            (south n-corner) (id sw-corner)
+            (east sw-corner) (id e-corner)
+            (west e-corner) (id sw-corner))
       
       (loop named anchor-loop
             with anchor = sw-corner
@@ -83,6 +82,7 @@
                               (let ((found (car (missing-connections current))))
                                 (when found
                                   (setf nw (gethash found connections))
+                                  (setf (coordinates nw) (cons (car (coordinates current)) (1+ (cdr (coordinates current)))))
                                   (setf (north current) (id nw))
                                   (setf (south nw) (id current)))))
                           
@@ -90,12 +90,14 @@
                               (let ((found (car (missing-connections current))))
                                 (when found
                                   (setf se (gethash found connections))
+                                  (setf (coordinates se) (cons (1+ (car (coordinates current))) (cdr (coordinates current))))
                                   (setf (east current) found)
                                   (setf (west se) (id current)))))
                           
                           (when (and se nw)
                             (let* ((ne-id (car (intersection (missing-connections nw) (missing-connections se))))
                                    (ne (gethash ne-id connections)))
+                              (setf (coordinates ne) (cons (1+ (car (coordinates current))) (1+ (cdr (coordinates current)))))
                               (setf (east nw) ne-id)
                               (setf (west ne) (id nw))
                               (setf (north se) ne-id)
@@ -106,6 +108,7 @@
                                (let ((found (car (missing-connections anchor))))
                                  (when found
                                    (let ((n (gethash found connections)))
+                                     (setf (coordinates n) (cons (car (coordinates anchor)) (1+ (cdr (coordinates anchor)))))
                                      (setf (north anchor) found)
                                      (setf (south n) (id anchor))))))
                              (setf anchor (point-on-side anchor 'north connections))))
@@ -128,4 +131,25 @@
       (id pt))))
 
 (defun part-2 ()
-  0)
+  (labels ((coord- (c1 c2)
+             (cons (- (car c1) (car c2)) (- (cdr c1) (cdr c2))))
+           (coord+ (c1 c2)
+             (cons (+ (car c1) (car c2)) (+ (cdr c1) (cdr c2)))))
+    (let ((d1->2 (coord- (cons 47 30) (cons 29 59)))
+          (d1->3 (coord- (cons 47 30) (cons 56 35)))
+          (d2->3 (coord- (cons 29 59) (cons 56 35))))
+
+      (loop for pick-corner in (list #'car #'cadr #'caddr #'cadddr)
+            do (loop with pickers = (list #'car #'cadr)
+                     for pick-n in pickers
+                     do (let ((pick-e (car (set-difference pickers (list pick-n)))))
+                          (multiple-value-bind (sw-corner connections) (load-everything pick-corner pick-n pick-e)
+                            (let ((one (gethash 1 connections))
+                                  (two (gethash 2 connections))
+                                  (three (gethash 3 connections)))
+                              (if (and (equal d1->2 (coord- (coordinates one) (coordinates two)))
+                                       (equal d1->3 (coord- (coordinates one) (coordinates three)))
+                                       (equal d2->3 (coord- (coordinates two) (coordinates three))))
+                                  (let* ((shift (coord- (cons 47 30) (coordinates one)))
+                                         (correct (coord+ shift (coordinates (gethash 2026 connections)))))
+                                    (return-from part-2 (format nil "~A,~A" (car correct) (cdr correct)))))))))))))
