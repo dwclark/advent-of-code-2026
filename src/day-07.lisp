@@ -109,7 +109,8 @@
     (gethash sym *cache*)))
 
 (defun part-1 ()
-  (find-it 'shovel))
+  (let ((solution (find-it 'shovel)))
+    (format nil "~A,~A" (car solution) (cdr solution))))
 
 (defun x-sym (sym)
   (intern (concatenate 'string (string sym) "X")))
@@ -156,12 +157,13 @@
                             finally (return all)))
          (objective `(max (= nothing (+ ,(x-sym sym) ,(y-sym sym))))))
 
-    ;(format t "~A~%" constraints)
     (let* ((problem (parse-linear-problem objective constraints))
            (solution (solve-problem problem)))
-      (values (solution-variable solution (x-sym sym))
-              (solution-variable solution (y-sym sym))))))
+      (cons (solution-variable solution (x-sym sym))
+            (solution-variable solution (y-sym sym))))))
         
-(defun linear-solver ()
-  (let ((lines (mapcar #'to-symbols (read-day-file "07"))))
-    (solve-system lines 'x)))
+(defun part-2 ()
+  ;; can solve part-1 in the exact same way, just solving for 'shovel instead of 'x
+  (let* ((lines (mapcar #'to-symbols (read-day-file "07")))
+         (solution (solve-system lines 'x)))
+    (format nil "~A,~A" (car solution) (cdr solution))))
