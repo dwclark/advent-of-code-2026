@@ -12,8 +12,9 @@
                     with read-from = (substitute #\Space #\, s)
                     while sym
                     collecting (progn
-                                 (setf (values sym pos) (read-from-string read-from nil nil :start pos))
-                                 sym))))
+                                 (let ((*package* (find-package :day-07)))
+                                   (setf (values sym pos) (read-from-string read-from nil nil :start pos))
+                                   sym)))))
 
 (defun unknown-symbols (syms)
   (let ((ret nil))
@@ -32,7 +33,7 @@
              (push-if-missing (fourth syms))
              (push-if-missing (sixth syms)))
 
-            (t (error "bad case in unknown-symbols"))))
+            (t (error "bad case in unknown-symbols ~A" syms))))
     ret))
 
 (defun solve-at (unknown syms)
@@ -67,7 +68,7 @@
                  (cons (- (* 2 (car mid)) (car other))
                        (- (* 2 (cdr mid)) (cdr other))))))
         
-        (t (error "bad in solve-betwen"))))
+        (t (error "bad in solve-betwen ~A ~A" unknown syms))))
 
 (defun solve (unknown syms)
   (cond ((and (eq 'is (second syms)) (eq 'at (third syms)))
@@ -81,14 +82,6 @@
         
         (t (error "bad case in solve"))))
 
-;; NOT all solvable with this type of directed graph
-;; Lots of leftovers, one of which is X.
-;; There are other, more complicated constraints, that can be used
-;; Strategy: Figure out which letters X depends on and are NOT
-;; already in the cache. Focus on those. Maybe there are not that many?
-;; Maybe there are rules that can find them with a bit of complex programming?
-;; The other hint seems to be to use a solver package to solve
-;; the system of equations.
 (defun solve-all (day)
   (let* ((sym-lines (mapcar #'to-symbols (read-day-file day))))
     (loop with leftover = sym-lines
