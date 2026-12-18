@@ -25,3 +25,9 @@ That plus one of the examples suggested converting everything into linear equati
 One of the other clues was cryptic, but helpful. They just said that Day 7 was the equivalent of Day 10 of 2025. I went back and looked at my notes and remembered how much I hated that day. However, I did leave my future self a clue: use the [Common Lisp Linear Programming Library](https://neil-lindquist.github.io/linear-programming/) for similar problems in the future. I didn't use it last year, I was too frustrated and had translated some python crap into Lisp, which worked. However this year I was willing to give it a shot. And...it worked! On basically the first try! The translation into the DSL the library provides was super simple and the solution worked!
 
 I still hated this day. A lot.
+
+## Day 9
+
+One of the longer solutions I have coded for AOC. I guess it's not surprising since it's a nest of special cases.
+
+I spent way longer on part 2 than I should have. I was trying to optimize for a case of very deep recursions. It turns out it's not that bad if you trim for cycles as you go.
