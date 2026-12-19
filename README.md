@@ -31,3 +31,9 @@ I still hated this day. A lot.
 One of the longer solutions I have coded for AOC. I guess it's not surprising since it's a nest of special cases.
 
 I spent way longer on part 2 than I should have. I was trying to optimize for a case of very deep recursions. It turns out it's not that bad if you trim for cycles as you go.
+
+## Day 10
+
+I had to get a hint from an [actual solution](https://github.com/PetitCoinCoin/advent-of-code/blob/main/2026/day_10.py). The main hint I ended up needing was finding an admissable and helpful function for A* to work right. It turns out that the right answer is just to compute the actual distances for every cell using the solution from part 1, then take the maximum value of the solutions for where the robots are at a given time.
+
+However, once you end up with that, the solution really takes on a particular form. My lisp solution ends up looking a lot like the solution that I ended up studying.
