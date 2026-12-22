@@ -37,3 +37,7 @@ I spent way longer on part 2 than I should have. I was trying to optimize for a 
 I had to get a hint from an [actual solution](https://github.com/PetitCoinCoin/advent-of-code/blob/main/2026/day_10.py). The main hint I ended up needing was finding an admissable and helpful function for A* to work right. It turns out that the right answer is just to compute the actual distances for every cell using the solution from part 1, then take the maximum value of the solutions for where the robots are at a given time.
 
 However, once you end up with that, the solution really takes on a particular form. My lisp solution ends up looking a lot like the solution that I ended up studying.
+
+## Day 11
+
+I stuck it out and figure it out without hints or peeking at solutions. The two main keys are to realize what it means to compute the reverse and any state. This is complicated by the fact that you can't keep individual results, you have to keep ranges of results.
