@@ -120,11 +120,6 @@
         (eval `(lambda (acc)
                  (- ,operand1 acc))))))
 
-(defun make-predicate (instruction)
-  (destructuring-bind (ifexp acc op number) instruction
-    (eval `(lambda (acc)
-             (,op acc ,number)))))
-
 (defun not-matching (vec op number)
   (let ((filter (if (eq '< op) #'range-keep>= #'range-keep<=)))
     (remove-if #'null (map 'vector (rcurry filter number) vec))))
@@ -164,16 +159,10 @@
                        (add-back (not-matching results op number)
                                  (compute-matching compute results op number))))
 
-                 (format t "~A ~A~%" (incf step) instruction)
-                 ;(format t "~A~%" results)
-                 (setf results (sort-and-coalesce results))
-                                        ;(format t "~A~%" results))))
-                 )))
+                 (setf results (sort-and-coalesce results)))))
     results))
 
-;; this works for the test set, but far too many possibilities for the real set
 (defun part-2 ()
   (let* ((program (load-program "11"))
-         (forward-instructions (to-instructions program))
          (possible (inverse-instructions program 2026)))
     (reduce #'+ possible :key #'range-size :initial-value 0)))
