@@ -181,7 +181,6 @@
                (:day-10 "PART-2" 591847776)
                (:day-11 "PART-1" 35083925)
                (:day-11 "PART-2" 133742684096692)
-               (:day-12 "PART-1" 0)
-               (:day-12 "PART-2" 0))))
+               (:day-12 "PART-1" 897762800925882))))
     (loop for (package part should-be) in all
           do (print-assert package part should-be))))

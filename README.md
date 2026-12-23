@@ -41,3 +41,11 @@ However, once you end up with that, the solution really takes on a particular fo
 ## Day 11
 
 I stuck it out and figure it out without hints or peeking at solutions. The two main keys are to realize what it means to compute the reverse and any state. This is complicated by the fact that you can't keep individual results, you have to keep ranges of results.
+
+## Day 12
+
+It's days like today that I seriously consider giving up Advent of Code. This was the worst kind of day, a day where you learn absolutely nothing and it takes forever. It's the torture scene from Casino Royale, the book, not the movie. Bond gets tortured and the reward he gets? Vesper Lynde kills herself.
+
+I guess it would be like last year, a solution that is impossible unless you realize that the problem has been crafted in such a way that if you guess correctly, you get the right answer. Last years day 12 was solved by guessing that the packing was impossible in many instances and that whatever was leftover was correct. TBH, I still have no idea what the correct guess was on this one. I ended up cheating by running someone's python solution (see the link at the top of [the source code](src/day-12.lisp)). I was shocked it gave the correct answer, but it did work.
+
+Now I felt a little bad cheating. So I decided to try and figure out what was going on by studying the python code. Nope, it looks like all of the work that went into detecting and isolating the trick are left out. This code is just running the trick. So I decided to translate the python code to common lisp to see if that helped me understand the code better. Nope, it helped in no way.
