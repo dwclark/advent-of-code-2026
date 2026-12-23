@@ -4,7 +4,7 @@
            #:read-lists-of-symbols #:print-assert
            #:bit-vector->integer #:integer->bit-vector #:power-set #:range-overlap-p
            #:cons+ #:cons- #:cons-mid
-           #:*to-add/8* #:execute-all))
+           #:*to-add/8* #:hashes->alists #:execute-all))
 
 (in-package :utils)
 
@@ -153,6 +153,11 @@
     (assert (equal result should-be))
     (format t "~A ~A: ~A~%" package part result)))
 
+(defun hashes->alists (table)
+  (loop for k being the hash-keys of table using (hash-value v)
+        collect (cons k (if (hash-table-p v)
+                            (hashes->alists v)
+                            v))))
 (defun execute-all ()
   (let ((all '((:day-01 "PART-1" 273992372)
                (:day-01 "PART-2" 100606968)

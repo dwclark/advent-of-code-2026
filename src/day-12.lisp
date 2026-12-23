@@ -1,12 +1,140 @@
 (defpackage :day-12
   (:use :cl)
-  (:import-from :utils #:read-day-file)
+  (:import-from :utils #:read-day-file #:cons+)
+  (:import-from :split-sequence #:split-sequence)
+  (:import-from :cl-heap #:fibonacci-heap #:add-to-heap #:pop-heap #:is-empty-heap-p)
+  (:import-from :alexandria #:hash-table-alist)
   (:export #:part-1 #:part-2))
 
 (in-package :day-12)
+(declaim (optimize (debug 3) (speed 0) (safety 3)))
+         
+(defparameter *combos* '((:east :north) (:east :west) (:east :south)
+                         (:north :west) (:north :south) (:west :south)))
+(defparameter *deltas* '((1 . 0) (-1 . 0) (0 . 1) (0 . -1)))
+
+(defparameter *delta-moves* '(:south (1 . 0) :north (-1 . 0) :east (0 . 1) :west (0 . -1)))
+
+(defstruct (maze (:conc-name nil))
+  (id #\Nul :type character)
+  (doors nil :type list)
+  (recurse (make-hash-table :test 'equal) :type hash-table)
+  (mundane (make-hash-table :test 'equal) :type hash-table)
+  (mundane-solutions (make-hash-table :test 'equal) :type hash-table)
+  (recurse-solution 0 :type fixnum))
+
+(defun solve-mundane-combo (grid start goal)
+  (let ((visited (make-hash-table :test 'equal))
+        (queue (make-instance 'fibonacci-heap :key #'car)))
+    (add-to-heap queue (list 0 start))
+    (loop while (not (is-empty-heap-p queue))
+          do (destructuring-bind (cost cell) (pop-heap queue)
+               (setf (gethash cell visited) t)
+               (if (equal cell goal)
+                   (return cost)
+                   (loop for delta in *deltas*
+                         do (let ((next (cons+ cell delta)))
+                              (if (and (not (gethash next visited))
+                                       (gethash next grid))
+                                  (add-to-heap queue (list (1+ cost) next)))))))
+          finally (return nil))))
+
+(defun solve-mundane (grid doors)
+  (loop with ret = (make-hash-table :test 'equal)
+        for combo in *combos*
+        do (let* ((start (first combo))
+                  (goal (second combo))
+                  (solution (solve-mundane-combo grid (getf doors start) (getf doors goal))))
+             (if solution
+                 (setf (gethash (list start goal) ret) solution
+                       (gethash (list goal start) ret) solution)))
+        finally (return ret)))
+
+(defun recurse-door-pass (grid location current-door)
+  (ecase current-door
+    (:west (let ((next (cons+ (getf *delta-moves* :west) location)))
+             (if (gethash next grid)
+                 (list next :east)
+                 nil)))
+
+    (:east (let ((next (cons+ (getf *delta-moves* :east) location)))
+             (if (gethash next grid)
+                 (list next :west)
+                 nil)))
+
+    (:north (let ((next (cons+ (getf *delta-moves* :north) location)))
+              (if (gethash next grid)
+                  (list next :south)
+                  nil)))
+
+    (:south (let ((next (cons+ (getf *delta-moves* :south) location)))
+               (if (gethash next grid)
+                   (list next :north)
+                   nil)))))
+
+(defun solve-recurse-base (maze all-mazes)
+  (let* ((visited (make-hash-table :test 'equal))
+         (queue (make-instance 'fibonacci-heap :key #'car))
+         (grid (recurse maze))
+         (doors (doors maze))
+         (start (list (getf (doors maze) :west) :west))
+         (goal (list (getf (doors maze) :east) :east)))
+    (add-to-heap queue (cons 0 start))
+    (loop while (not (is-empty-heap-p queue))
+          do (destructuring-bind (cost location door) (pop-heap queue)
+               ;(format t "cost: ~A, location: ~A, door: ~A~%" cost location door)
+               (setf (gethash (list location door) visited) t)
+               (if (equal goal (list location door))
+                   (return cost)
+                   (let ((walkthrough (recurse-door-pass grid location door)))
+                     (if (and walkthrough
+                              (not (gethash walkthrough visited)))
+                         (add-to-heap queue (cons (1+ cost) walkthrough)))
+                     (loop with maze-id = (gethash location grid)
+                           with underlying = (gethash maze-id all-mazes)
+                           with solutions = (mundane-solutions underlying)
+                           for next-door in '(:north :south :east :west)
+                           do (when (and (gethash (list door next-door) solutions)
+                                         (not (gethash (list location next-door) visited)))
+                                (add-to-heap queue (list (+ cost (gethash (list door next-door) solutions))
+                                                         location next-door)))))))
+          finally (return nil))))
+    
+(defun compute-door-locations (lines)
+  (let* ((side-length (length lines))
+         (mid (floor side-length 2)))
+    (list :north (cons 0 mid)
+          :west (cons mid 0)
+          :east (cons mid (1- side-length))
+          :south (cons (1- side-length) mid))))
+
+(defun parse-data (day)
+  (flet ((make-grid (lines include)
+           (loop with ret = (make-hash-table :test 'equal)
+                 for row from 0 below (length lines)
+                 do (loop with line = (nth row lines)
+                          for col from 0 below (length line)
+                          do (if (funcall include (aref line col))
+                                 (setf (gethash (cons row col) ret) (aref line col))))
+                 finally (return ret))))
+                          
+    (let ((split (remove-if #'null (split-sequence "" (read-day-file day) :test #'string=))))
+      (loop with all = (make-hash-table)
+            for (room recurse-lines mundane-lines) on split by #'cdddr
+            do (let* ((door-locations (compute-door-locations recurse-lines))
+                      (id (char (car room) 6))
+                      (mundane (make-grid mundane-lines #'(lambda (c) (char= c #\.))))
+                      (recurse (make-grid recurse-lines #'identity))
+                      (mundane-solutions (solve-mundane mundane door-locations)))
+                 (setf (gethash id all)
+                       (make-maze :id id
+                                  :doors door-locations
+                                  :recurse recurse
+                                  :mundane mundane
+                                  :mundane-solutions mundane-solutions)))
+            finally (return all)))))
 
 (defun part-1 ()
-  0)
-
-(defun part-2 ()
-  0)
+  (let* ((mazes (parse-data "12")))
+    (loop for id being the hash-keys in mazes using (hash-value maze)
+          do (format t "east->west ~A cost ~A~%" id (solve-recurse-base maze mazes)))))
